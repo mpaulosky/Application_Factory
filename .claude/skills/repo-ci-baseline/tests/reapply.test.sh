@@ -198,7 +198,8 @@ only_apply_label() {
 
 # ── The Template is retired: reapply.sh refuses before it fetches, makes a worktree or calls gh ──
 reset_gh
-fetch_head_before="$(stat -c %Y "$repo/.git/FETCH_HEAD" 2> /dev/null || echo none)"
+# Any fetch writes FETCH_HEAD, even one that brings nothing, so its absence afterwards means none ran.
+command rm -f "$repo/.git/FETCH_HEAD"
 refs_before="$(git -C "$repo" for-each-ref --format='%(refname) %(objectname)')"
 for value in unset '' 0 true yes 11 ' 1' '1 '; do
   if [[ "$value" == unset ]]; then
@@ -210,7 +211,7 @@ for value in unset '' 0 true yes 11 ' 1' '1 '; do
   check "retired ($value): the refusal names mpaulosky/workshop" '[[ "$out" == *"retired"*"mpaulosky/workshop"* ]]'
 done
 check "retired: no worktree" '[[ ! -e "$work/Widget-worktrees" ]]'
-check "retired: no fetch" '[[ "$(stat -c %Y "$repo/.git/FETCH_HEAD" 2> /dev/null || echo none)" == "$fetch_head_before" ]]'
+check "retired: no fetch" '[[ ! -e "$repo/.git/FETCH_HEAD" ]]'
 check "retired: no branch or ref changed" '[[ "$(git -C "$repo" for-each-ref --format="%(refname) %(objectname)")" == "$refs_before" ]]'
 check "retired: gh never called" '[[ ! -s "$stub/gh.log" ]]'
 

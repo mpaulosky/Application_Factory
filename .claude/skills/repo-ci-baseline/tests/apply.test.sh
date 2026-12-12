@@ -110,12 +110,15 @@ for order in before after; do
     '[[ $code -eq 0 && "$report" == *"Placeholders:"* && "$report" == *"Owned files already identical:"* && "$report" != *"Template is retired"* ]]'
 done
 check "retired: --dry-run writes nothing" '[[ "$(git -C "$repo" status --porcelain --ignored)" == "$status_before" ]]'
-# What tells a reader the Template is retired: SKILL.md's description and banner, and the ADR they point at.
-skill_md="$(cat "$skill_dir/SKILL.md")"
+# What tells a reader the Template is retired: SKILL.md's description and opening banner (the text before its first
+# section, since the step sections carry the same links), and the ADR they point at.
+skill_opening="$(sed -n '/^## /q;p' "$skill_dir/SKILL.md")"
 check "retired: SKILL.md's description says so" \
   '[[ "$(sed -n "/^description:/p" "$skill_dir/SKILL.md")" == *RETIRED*mpaulosky/workshop* ]]'
-check "retired: SKILL.md's banner sends new work to the Workshop's ADOPTING.md" \
-  '[[ "$skill_md" == *"mpaulosky/workshop/blob/main/ADOPTING.md"* ]]'
+check "retired: SKILL.md's opening says so and cites ADR 0013" \
+  '[[ "$skill_opening" == *"**Retired**"*"docs/adr/0013-the-template-is-retired-for-the-workshop.md"* ]]'
+check "retired: SKILL.md's opening sends new work to the Workshop's ADOPTING.md" \
+  '[[ "$skill_opening" == *"mpaulosky/workshop/blob/main/ADOPTING.md"* ]]'
 check "retired: ADR 0013 exists" '[[ -f "$skill_dir/docs/adr/0013-the-template-is-retired-for-the-workshop.md" ]]'
 export REPO_CI_BASELINE_RETIRED_OK=1
 
