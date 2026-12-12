@@ -7,8 +7,8 @@ description: RETIRED in favour of mpaulosky/workshop, whose apply.sh brings the 
 
 > **Retired** ([ADR 0013](docs/adr/0013-the-template-is-retired-for-the-workshop.md)). Use
 > [mpaulosky/workshop](https://github.com/mpaulosky/workshop) instead: its `apply.sh` brings the same CI, release and
-> git-hook process with the Workshop, and its [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md) says how. This `apply.sh` refuses a real Apply; `--dry-run`
-> still reports. Don't change the Template except to retire it.
+> git-hook process with the Workshop, and its [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md) says how. This `apply.sh` refuses a real Apply and `reapply.sh` a
+> re-Apply, so a rollout stops there too; `apply.sh --dry-run` still reports. Don't change the Template except to retire it.
 
 Every repo carries one Baseline.
 Its single source of truth is `template/`: `apply.sh` copies it into a repo, and the repo's own work happens afterwards.
