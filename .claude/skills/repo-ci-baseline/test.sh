@@ -21,6 +21,8 @@
 # tests, scripts the auto-merge, Owned .github/scripts, hardening-review, renderer, parity, benchmark and C# script tests, checks everything from actionlint on. With
 # no TEST_SH_SHARD every shard runs, in that order. Every step sits in exactly one shard; scripts/tests/gate.test.sh checks that.
 set -euo pipefail
+# The Template is retired (the skill's docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 # The step headers carry SECONDS: count from here, whatever SECONDS a caller exported (mpaulosky/dotfiles#417).
 SECONDS=0
 
@@ -1560,10 +1562,10 @@ PY
   git -C "$security_repo" -c core.hooksPath=/dev/null -c user.name=t -c user.email=t@example.com commit -q -m "apply"
   git -C "$security_repo" switch -q -c chore/standardize-baseline
   security_dry="$("$skill_dir/apply.sh" --dry-run "$security_repo")"
-  if awk '/^Owned files that would be (added|overwritten)/ {on = 1; next} /^$/ {on = 0} on' <<< "$security_dry" | grep -q '\.security/0001'; then
+  if grep -q '\.security/0001' < <(awk '/^Owned files that would be (added|overwritten)/ {on = 1; next} /^$/ {on = 0} on' <<< "$security_dry"); then
     fail "apply.sh --dry-run must not list a .security entry as added or overwritten"
   fi
-  grep -A40 '^Owned files that would be overwritten' <<< "$security_dry" | grep -qF '.security/README.md' \
+  grep -qF '.security/README.md' < <(grep -A40 '^Owned files that would be overwritten' <<< "$security_dry") \
     || fail "apply.sh --dry-run must list an edited .security/README.md as an Owned file it would overwrite"
   "$skill_dir/apply.sh" "$security_repo" > /dev/null || fail "a re-Apply failed"
   cmp -s "$owned/.security/README.md" "$security_repo/.security/README.md" || fail "a re-Apply must restore .security/README.md"
@@ -1793,7 +1795,7 @@ STUB
   [[ ! -e "$seed/.github/ci/sandcastle-prepare.sh" ]] || fail "the Seed carries a repo script the Owned sandcastle.yml would run; the skills list replaced it (ADR 0009)"
   run_skills "$(< "$seed/.github/ci/sandcastle-skills.txt")"
   [[ $skills_rc -eq 0 && ! -e "$skills_home/.claude" ]] || fail "the Seed .github/ci/sandcastle-skills.txt must install nothing"
-  if grep -vF 'mpaulosky/dotfiles.git' "$owned/.github/workflows/sandcastle.yml" | grep -qE 'sandcastle:dotfiles|Blazor-Server|TicketManager|IssueTracker|IssueManager|Articles|auth0'; then
+  if grep -qE 'sandcastle:dotfiles|Blazor-Server|TicketManager|IssueTracker|IssueManager|Articles|auth0' < <(grep -vF 'mpaulosky/dotfiles.git' "$owned/.github/workflows/sandcastle.yml"); then
     grep -nE 'sandcastle:dotfiles|Blazor-Server|TicketManager|IssueTracker|IssueManager|Articles|auth0' "$owned/.github/workflows/sandcastle.yml"
     fail "the Owned sandcastle.yml names a repo; it carries no per-repo values"
   fi
@@ -1954,7 +1956,7 @@ sys.exit(0 if re.search(r"^[ \t]*(?i:RUN)[ \t]+[^\n]*\bpip3?[ \t]+install\b[^\n&
   for mirror_doc in "$owned/.claude/skills/pre-push-review/SKILL.md" "$skill_dir/references/pre-push-review.md"; do
     grep -qF -- 'verbatim' "$mirror_doc" \
       || fail "${mirror_doc#"$skill_dir"/} must say the patch leaves out Template mirrors that are verbatim copies of a root file (mpaulosky/dotfiles#413)"
-    tr '\n' ' ' < "$mirror_doc" | tr -s ' ' | grep -qF -- 'a change in a mirror alone still needs a new review' \
+    grep -qF -- 'a change in a mirror alone still needs a new review' < <(tr '\n' ' ' < "$mirror_doc" | tr -s ' ') \
       || fail "${mirror_doc#"$skill_dir"/} must say a change in a mirror alone still needs a new review (mpaulosky/dotfiles#413)"
   done
   grep -qF -- 'identical to the root copy' "$owned/.claude/skills/hardening-review/references/brief.md" \
@@ -2055,7 +2057,7 @@ sys.exit(0 if re.search(r"^[ \t]*(?i:RUN)[ \t]+[^\n]*\bpip3?[ \t]+install\b[^\n&
   if grep -qE 'uses:|actions/checkout' <<< "$record_job"; then
     fail "sandcastle.yml's record-head job holds the host token on pull_request_target: it must use no action and check nothing out"
   fi
-  if sed -n '/^        run: |$/,$p' <<< "$record_job" | grep -qF "\${{"; then
+  if grep -qF "\${{" < <(sed -n '/^        run: |$/,$p' <<< "$record_job"); then
     fail "sandcastle.yml's record-head job must pass event data to its script through env, never inline in run:"
   fi
   # The job's script, run for real under env -i with stubs for gh and sleep on PATH: the greps above only see fragments, so an inverted
@@ -2139,7 +2141,7 @@ STUB
   [[ $record_rc -ne 0 && $record_count -eq 3 ]] || fail "record-head: three failed posts must exit non-zero after three tries (exit $record_rc, posts $record_count)"
   # mpaulosky/dotfiles#368: the owner's hand-back unlabel is a pull_request_target event too, so it re-queues a PR with merge conflicts (GitHub
   # starts no pull_request run on one) and runs main's copy of the workflow, never the PR branch's, with the secrets.
-  grep -A1 '^  pull_request_target:$' "$sandcastle_yml" | grep -qF 'types: [labeled, unlabeled]' \
+  grep -qF 'types: [labeled, unlabeled]' < <(grep -A1 '^  pull_request_target:$' "$sandcastle_yml") \
     || fail "sandcastle.yml's pull_request_target trigger must be types: [labeled, unlabeled]: labeled records the hand-off head, unlabeled re-queues a PR the owner hands back"
   if grep -qE '^  pull_request:' "$sandcastle_yml"; then
     fail "sandcastle.yml must have no pull_request: trigger: a pull_request run uses the PR branch's workflow with the secrets and doesn't start on a PR with merge conflicts"

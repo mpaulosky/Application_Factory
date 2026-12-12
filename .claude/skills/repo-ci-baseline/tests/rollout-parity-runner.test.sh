@@ -14,6 +14,8 @@
 # cases of its own, so no real case is run or written. Needs what the runner needs (bash 4.4, coreutils, findutils, diff,
 # grep, sed and tac).
 set -euo pipefail
+# The Template is retired (the skill's docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 here="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 work="$(mktemp -d)"

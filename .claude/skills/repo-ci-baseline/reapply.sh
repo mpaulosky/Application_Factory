@@ -4,6 +4,9 @@
 #
 #   reapply.sh --brings <prs> <repo>
 #
+# Retired: the Template is retired for mpaulosky/workshop (the skill's docs/adr/0013), so this refuses before step 1
+# unless REPO_CI_BASELINE_RETIRED_OK=1, which only the Template's own tests set.
+#
 # <repo> is the repo's primary checkout (for example ~/github/TicketManager).
 # <prs> names the Factory PRs this round brings in, comma-separated; a bare
 # number or #number takes the repo named before it, mpaulosky/Application_Factory by
@@ -144,6 +147,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ -n "$target" && -n "$brings_arg" ]] || usage
+
+# ── Retired (the skill's ADR 0013) ──────────────────────────────────────────
+# Refused before the fetch, the worktree and the label, so a refused run touches neither the repo nor GitHub. apply.sh
+# refuses too, as the backstop. The Template's own tests set REPO_CI_BASELINE_RETIRED_OK=1.
+if [[ "${REPO_CI_BASELINE_RETIRED_OK:-}" != 1 ]]; then
+  cat >&2 << 'MSG'
+reapply.sh: the repo-ci-baseline Template is retired
+(.claude/skills/repo-ci-baseline/docs/adr/0013-the-template-is-retired-for-the-workshop.md), so nothing was fetched,
+created or labelled. Use mpaulosky/workshop instead: its reapply.sh brings the same CI, release and git-hook process with
+the Workshop. See https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md
+MSG
+  exit 1
+fi
 
 # ── The Factory PRs this round brings in ───────────────────────────────────
 brings=()

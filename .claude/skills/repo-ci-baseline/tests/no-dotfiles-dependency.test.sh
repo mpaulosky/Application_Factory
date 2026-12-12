@@ -9,6 +9,8 @@
 # a listed file). Ticket #14 removes them and empties the list.
 # Usage: tests/no-dotfiles-dependency.test.sh
 set -uo pipefail
+# The Template is retired (the skill's docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 

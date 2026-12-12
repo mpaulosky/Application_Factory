@@ -13,6 +13,8 @@
 # and the variables it reads look unused to shellcheck.
 # shellcheck disable=SC2016,SC2034
 set -euo pipefail
+# The Template is retired (the skill's docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 command -v jq > /dev/null || {
@@ -191,8 +193,27 @@ wt="$work/Widget-worktrees/chore-reapply-baseline"
 
 # Every label gh was asked to add is baseline:apply: reapply.sh never adds review:claude (or any other).
 only_apply_label() {
-  ! grep -oE -- '--(add-)?label[= ][^ ]+' "$stub/gh.log" | grep -qvxE -- '--(add-)?label[= ]baseline:apply'
+  [[ -f "$stub/gh.log" ]] && ! grep -qvxE -- '--(add-)?label[= ]baseline:apply' < <(grep -oE -- '--(add-)?label[= ][^ ]+' "$stub/gh.log")
 }
+
+# ── The Template is retired: reapply.sh refuses before it fetches, makes a worktree or calls gh ──
+reset_gh
+# Any fetch writes FETCH_HEAD, even one that brings nothing, so its absence afterwards means none ran.
+command rm -f "$repo/.git/FETCH_HEAD"
+refs_before="$(git -C "$repo" for-each-ref --format='%(refname) %(objectname)')"
+for value in unset '' 0 true yes 11 ' 1' '1 '; do
+  if [[ "$value" == unset ]]; then
+    out="$(env -u REPO_CI_BASELINE_RETIRED_OK "$reapply" --brings '#80' "$repo" 2>&1)" && rc=0 || rc=$?
+  else
+    out="$(REPO_CI_BASELINE_RETIRED_OK="$value" "$reapply" --brings '#80' "$repo" 2>&1)" && rc=0 || rc=$?
+  fi
+  check "retired ($value): reapply is refused" '[[ $rc -eq 1 ]]'
+  check "retired ($value): the refusal names mpaulosky/workshop" '[[ "$out" == *"retired"*"mpaulosky/workshop"* ]]'
+done
+check "retired: no worktree" '[[ ! -e "$work/Widget-worktrees" ]]'
+check "retired: no fetch" '[[ ! -e "$repo/.git/FETCH_HEAD" ]]'
+check "retired: no branch or ref changed" '[[ "$(git -C "$repo" for-each-ref --format="%(refname) %(objectname)")" == "$refs_before" ]]'
+check "retired: gh never called" '[[ ! -s "$stub/gh.log" ]]'
 
 # ── A first run: a fresh worktree, the Apply commit, a new PR ───────────────
 reset_gh
