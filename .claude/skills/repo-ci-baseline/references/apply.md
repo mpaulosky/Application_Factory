@@ -19,6 +19,10 @@ Each section maps to an action in Adapt ([adapt.md](adapt.md)).
 
 ## Guards
 
+Retired: a real run is refused, before anything else, unless `REPO_CI_BASELINE_RETIRED_OK=1`, which only the Template's
+own tests set ([ADR 0013](../docs/adr/0013-the-template-is-retired-for-the-workshop.md)); `reapply.sh` refuses the same
+way before it fetches. A dry run still reports. New work uses mpaulosky/workshop's [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md).
+
 A real run refuses a dirty worktree (untracked files count), a detached `HEAD`, and `main`, `preview` or `dev`, so the Apply commit is exactly the script's output on a work branch.
 A repo with no commits yet is allowed on any branch.
 A dry run has no guards and writes nothing, not even `core.hooksPath`.

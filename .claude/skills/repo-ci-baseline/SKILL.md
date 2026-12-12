@@ -7,7 +7,7 @@ description: RETIRED in favour of mpaulosky/workshop, whose apply.sh brings the 
 
 > **Retired** ([ADR 0013](docs/adr/0013-the-template-is-retired-for-the-workshop.md)). Use
 > [mpaulosky/workshop](https://github.com/mpaulosky/workshop) instead: its `apply.sh` brings the same CI, release and
-> git-hook process with the Workshop, and its `ADOPTING.md` says how. This `apply.sh` refuses a real Apply; `--dry-run`
+> git-hook process with the Workshop, and its [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md) says how. This `apply.sh` refuses a real Apply; `--dry-run`
 > still reports. Don't change the Template except to retire it.
 
 Every repo carries one Baseline.
@@ -71,6 +71,8 @@ The Factory has a `.claude/settings.json` of its own for the edit-time lint hook
 
 ## Standardize a repo
 
+> **Retired:** `apply.sh` and `reapply.sh` refuse this now. Use mpaulosky/workshop's [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md).
+
 One repo, one PR, following the repo's branch, worktree and commit rules.
 With squad still installed (`.squad/` or `squad-*` workflows), run the `remove-squad` skill first.
 
@@ -95,6 +97,8 @@ With squad still installed (`.squad/` or `squad-*` workflows), run the `remove-s
 Order across repos: `github/repos.txt`'s, the one list of the repos (retiring one is deleting its line), with TicketManager first as the live check of each Template change.
 
 ## Change the Baseline
+
+> **Retired:** `apply.sh` and `reapply.sh` refuse a real Apply and a re-Apply, so a change reaches no repository. Change mpaulosky/workshop instead; see its [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md).
 
 1. Edit `template/` (and the part's reference) in a Factory worktree.
 2. Run `test.sh`: the hook suites, the auto-merge script tests, the Owned `.github/scripts` tests (release scripts, Claude Review, the gh check
@@ -158,6 +162,8 @@ Order across repos: `github/repos.txt`'s, the one list of the repos (retiring on
    A change to `github/` (a new required check or label) is applied with `github-settings.sh --fix` once the repo reports the check.
 
 ## Start a new repo
+
+> **Retired:** `apply.sh` and `reapply.sh` refuse this now. Use mpaulosky/workshop's [ADOPTING.md](https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md).
 
 Follow `Support For New Projects/Instructions.md`: `git init`, then `apply.sh` on the empty repo, whose output is the first commit on `main`,
 then `github-settings.sh --fix` once it's pushed.
