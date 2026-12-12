@@ -435,7 +435,7 @@ for case_dir in "${cases[@]}"; do
   if [[ -s "$case_dir/ignore" ]]; then
     ignored="$(tr '\n' ' ' < "$case_dir/ignore")"
   fi
-  rm -rf "$tmp/run"
+  rm -rf "${tmp:?}/run"
   home="$tmp/run/home"
   mkdir -p "$home" "$tmp/run/ghconfig" "$tmp/run/tmp" "$tmp/run/fakes" "$tmp/run/gh" || setup_error "can't make the run's folders under $tmp."
   if [[ -d "$case_dir/home" ]]; then

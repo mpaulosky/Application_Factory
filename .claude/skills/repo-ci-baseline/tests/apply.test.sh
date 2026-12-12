@@ -87,7 +87,7 @@ commit_all() { git_q -C "$1" add -A && git_q -C "$1" commit -q -m "$2"; }
 repo="$work/retired-template"
 new_repo "$repo"
 touch "$repo/Widget.slnx"
-err="$(REPO_CI_BASELINE_RETIRED_OK='' "$apply" "$repo" 2>&1 >/dev/null)" && code=0 || code=$?
+err="$(REPO_CI_BASELINE_RETIRED_OK='' "$apply" "$repo" 2>&1 > /dev/null)" && code=0 || code=$?
 check "retired: a real Apply is refused" '[[ $code -eq 1 ]]'
 check "retired: the refusal names mpaulosky/workshop" '[[ "$err" == *"retired"*"mpaulosky/workshop"* ]]'
 check "retired: nothing is written" '[[ ! -e "$repo/.github" && -z "$(git -C "$repo" config --local core.hooksPath)" ]]'

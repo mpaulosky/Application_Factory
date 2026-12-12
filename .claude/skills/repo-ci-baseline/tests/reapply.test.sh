@@ -193,7 +193,7 @@ wt="$work/Widget-worktrees/chore-reapply-baseline"
 
 # Every label gh was asked to add is baseline:apply: reapply.sh never adds review:claude (or any other).
 only_apply_label() {
-  ! grep -oE -- '--(add-)?label[= ][^ ]+' "$stub/gh.log" | grep -qvxE -- '--(add-)?label[= ]baseline:apply'
+  ! grep -qvxE -- '--(add-)?label[= ]baseline:apply' < <(grep -oE -- '--(add-)?label[= ][^ ]+' "$stub/gh.log")
 }
 
 # ── A first run: a fresh worktree, the Apply commit, a new PR ───────────────
