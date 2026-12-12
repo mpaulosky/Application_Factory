@@ -91,6 +91,8 @@
 # dirname, timeout, and GNU sort for -z), GNU findutils (find with -printf), a diff with --no-dereference (GNU
 # diffutils 3.3 or later), grep and sed; the cases' fixtures need jq, flock (util-linux) and Linux's /proc too.
 set -euo pipefail
+# The Template is retired (the skill's docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 setup_error() {
   echo "rollout parity: $*" >&2
@@ -433,7 +435,7 @@ for case_dir in "${cases[@]}"; do
   if [[ -s "$case_dir/ignore" ]]; then
     ignored="$(tr '\n' ' ' < "$case_dir/ignore")"
   fi
-  rm -rf "$tmp/run"
+  rm -rf "${tmp:?}/run"
   home="$tmp/run/home"
   mkdir -p "$home" "$tmp/run/ghconfig" "$tmp/run/tmp" "$tmp/run/fakes" "$tmp/run/gh" || setup_error "can't make the run's folders under $tmp."
   if [[ -d "$case_dir/home" ]]; then
