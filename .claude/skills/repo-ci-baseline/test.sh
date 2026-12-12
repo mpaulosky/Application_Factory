@@ -21,6 +21,8 @@
 # tests, scripts the auto-merge, Owned .github/scripts, hardening-review, renderer, parity, benchmark and C# script tests, checks everything from actionlint on. With
 # no TEST_SH_SHARD every shard runs, in that order. Every step sits in exactly one shard; scripts/tests/gate.test.sh checks that.
 set -euo pipefail
+# The Template is retired (docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 # The step headers carry SECONDS: count from here, whatever SECONDS a caller exported (mpaulosky/dotfiles#417).
 SECONDS=0
 

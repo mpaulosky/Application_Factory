@@ -1,9 +1,14 @@
 ---
 name: repo-ci-baseline
-description: The CI, release and git-hook Baseline for mpaulosky's .NET repos, kept as a Template that apply.sh copies into a repo. Use when standardizing a repo or setting up a new one, changing any part of the Baseline (hooks, branch names, CI, releases, blog posts, auto-merge), or when one of those misbehaves.
+description: RETIRED in favour of mpaulosky/workshop, whose apply.sh brings the same CI, release and git-hook process; this apply.sh refuses to Apply. The CI, release and git-hook Baseline mpaulosky's .NET repos used to carry. Use only when a repo that still carries the Baseline misbehaves, or to read its Drift (apply.sh --dry-run) before it moves to the Workshop; for a new repo or standardizing one, use mpaulosky/workshop's ADOPTING.md.
 ---
 
 # Repo CI baseline
+
+> **Retired** ([ADR 0013](docs/adr/0013-the-template-is-retired-for-the-workshop.md)). Use
+> [mpaulosky/workshop](https://github.com/mpaulosky/workshop) instead: its `apply.sh` brings the same CI, release and
+> git-hook process with the Workshop, and its `ADOPTING.md` says how. This `apply.sh` refuses a real Apply; `--dry-run`
+> still reports. Don't change the Template except to retire it.
 
 Every repo carries one Baseline.
 Its single source of truth is `template/`: `apply.sh` copies it into a repo, and the repo's own work happens afterwards.

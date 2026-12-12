@@ -12,6 +12,8 @@
 # test.sh does not run this (it needs pnpm and the network); the Template tests workflow does, as the sandcastle part of scripts/gate.sh
 # (GATE_PART=sandcastle, its own job, ADR 0012), and a full gate runs it when the branch changed a file it reads.
 set -euo pipefail
+# The Template is retired (docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d)"

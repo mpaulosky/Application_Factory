@@ -13,6 +13,8 @@
 # and the variables it reads look unused to shellcheck.
 # shellcheck disable=SC2016,SC2034
 set -euo pipefail
+# The Template is retired (docs/adr/0013); its own tests still Apply it.
+export REPO_CI_BASELINE_RETIRED_OK=1
 
 skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 command -v jq > /dev/null || {

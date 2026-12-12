@@ -81,6 +81,19 @@ new_repo() {
 }
 commit_all() { git_q -C "$1" add -A && git_q -C "$1" commit -q -m "$2"; }
 
+# ── The Template is retired (docs/adr/0013) ─────────────────────────────────
+# A real Apply is refused, naming mpaulosky/workshop, and writes nothing; --dry-run still reports. The rest of this file
+# sets REPO_CI_BASELINE_RETIRED_OK=1, as the Template's own tests must.
+repo="$work/retired-template"
+new_repo "$repo"
+touch "$repo/Widget.slnx"
+err="$(REPO_CI_BASELINE_RETIRED_OK='' "$apply" "$repo" 2>&1 >/dev/null)" && code=0 || code=$?
+check "retired: a real Apply is refused" '[[ $code -eq 1 ]]'
+check "retired: the refusal names mpaulosky/workshop" '[[ "$err" == *"retired"*"mpaulosky/workshop"* ]]'
+check "retired: nothing is written" '[[ ! -e "$repo/.github" && -z "$(git -C "$repo" config --local core.hooksPath)" ]]'
+check "retired: --dry-run still reports" 'REPO_CI_BASELINE_RETIRED_OK="" "$apply" --dry-run "$repo" > /dev/null'
+export REPO_CI_BASELINE_RETIRED_OK=1
+
 # ── An empty repo (no commits) can be Applied on main ───────────────────────
 repo="$work/empty repo"
 new_repo "$repo"

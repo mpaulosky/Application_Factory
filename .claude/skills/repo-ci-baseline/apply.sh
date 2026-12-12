@@ -50,6 +50,18 @@ for arg in "$@"; do
 done
 [[ -n "$target" ]] || usage
 
+# ── Retired (docs/adr/0013) ─────────────────────────────────────────────────
+# The Workshop (mpaulosky/workshop) now carries this CI, release and hook process. A real Apply is refused so a repo
+# doesn't get two owners of .github/; --dry-run still reports. The Template's own tests set REPO_CI_BASELINE_RETIRED_OK=1.
+if [[ "$dry_run" == false && "${REPO_CI_BASELINE_RETIRED_OK:-}" != 1 ]]; then
+  cat >&2 << 'MSG'
+apply.sh: the repo-ci-baseline Template is retired (docs/adr/0013).
+Use mpaulosky/workshop instead: its apply.sh brings the same CI, release and git-hook process with the Workshop.
+See https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md
+MSG
+  exit 1
+fi
+
 skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 owned_dir="$skill_dir/template/owned"
 seed_dir="$skill_dir/template/seed"
