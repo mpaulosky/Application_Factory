@@ -81,17 +81,42 @@ new_repo() {
 }
 commit_all() { git_q -C "$1" add -A && git_q -C "$1" commit -q -m "$2"; }
 
-# ── The Template is retired (docs/adr/0013) ─────────────────────────────────
-# A real Apply is refused, naming mpaulosky/workshop, and writes nothing; --dry-run still reports. The rest of this file
-# sets REPO_CI_BASELINE_RETIRED_OK=1, as the Template's own tests must.
+# ── The Template is retired (the skill's docs/adr/0013) ─────────────────────
+# A real Apply is refused, naming mpaulosky/workshop, and writes nothing, for every value but exactly 1; --dry-run still
+# reports, whichever side of the target it is on. The rest of this file sets REPO_CI_BASELINE_RETIRED_OK=1, as the
+# Template's own tests must.
 repo="$work/retired-template"
 new_repo "$repo"
 touch "$repo/Widget.slnx"
-err="$(REPO_CI_BASELINE_RETIRED_OK='' "$apply" "$repo" 2>&1 > /dev/null)" && code=0 || code=$?
-check "retired: a real Apply is refused" '[[ $code -eq 1 ]]'
-check "retired: the refusal names mpaulosky/workshop" '[[ "$err" == *"retired"*"mpaulosky/workshop"* ]]'
-check "retired: nothing is written" '[[ ! -e "$repo/.github" && -z "$(git -C "$repo" config --local core.hooksPath)" ]]'
-check "retired: --dry-run still reports" 'REPO_CI_BASELINE_RETIRED_OK="" "$apply" --dry-run "$repo" > /dev/null'
+status_before="$(git -C "$repo" status --porcelain --ignored)"
+for value in unset '' 0 true yes 11 ' 1' '1 ' 01; do
+  if [[ "$value" == unset ]]; then
+    err="$(env -u REPO_CI_BASELINE_RETIRED_OK "$apply" "$repo" 2>&1 > /dev/null)" && code=0 || code=$?
+  else
+    err="$(REPO_CI_BASELINE_RETIRED_OK="$value" "$apply" "$repo" 2>&1 > /dev/null)" && code=0 || code=$?
+  fi
+  check "retired ($value): a real Apply is refused" '[[ $code -eq 1 ]]'
+  check "retired ($value): the refusal names mpaulosky/workshop" '[[ "$err" == *"retired"*"mpaulosky/workshop"* ]]'
+done
+check "retired: nothing is written" \
+  '[[ "$(git -C "$repo" status --porcelain --ignored)" == "$status_before" && -z "$(git -C "$repo" config --local core.hooksPath)" ]]'
+for order in before after; do
+  if [[ "$order" == before ]]; then
+    report="$(env -u REPO_CI_BASELINE_RETIRED_OK "$apply" --dry-run "$repo" 2>&1)" && code=0 || code=$?
+  else
+    report="$(env -u REPO_CI_BASELINE_RETIRED_OK "$apply" "$repo" --dry-run 2>&1)" && code=0 || code=$?
+  fi
+  check "retired: --dry-run $order the target still reports" \
+    '[[ $code -eq 0 && "$report" == *"Placeholders:"* && "$report" == *"Owned files already identical:"* && "$report" != *"Template is retired"* ]]'
+done
+check "retired: --dry-run writes nothing" '[[ "$(git -C "$repo" status --porcelain --ignored)" == "$status_before" ]]'
+# What tells a reader the Template is retired: SKILL.md's description and banner, and the ADR they point at.
+skill_md="$(cat "$skill_dir/SKILL.md")"
+check "retired: SKILL.md's description says so" \
+  '[[ "$(sed -n "/^description:/p" "$skill_dir/SKILL.md")" == *RETIRED*mpaulosky/workshop* ]]'
+check "retired: SKILL.md's banner sends new work to the Workshop's ADOPTING.md" \
+  '[[ "$skill_md" == *"mpaulosky/workshop/blob/main/ADOPTING.md"* ]]'
+check "retired: ADR 0013 exists" '[[ -f "$skill_dir/docs/adr/0013-the-template-is-retired-for-the-workshop.md" ]]'
 export REPO_CI_BASELINE_RETIRED_OK=1
 
 # ── An empty repo (no commits) can be Applied on main ───────────────────────

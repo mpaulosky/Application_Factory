@@ -3,6 +3,9 @@
 #
 #   apply.sh [--dry-run] <target-repo>
 #
+# Retired: the Template is retired for mpaulosky/workshop (the skill's docs/adr/0013). A real Apply is refused unless
+# REPO_CI_BASELINE_RETIRED_OK=1, which only the Template's own tests set; --dry-run still reports.
+#
 # Owned files (template/owned) overwrite the repo's copy, mode included, except a repo's own sandbox gate named
 # .sandcastle/check.sh, which is kept and reported as a conflict. Seed files
 # (template/seed) are written only where the repo has none, with {{OWNER}},
@@ -29,6 +32,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: apply.sh [--dry-run] <target-repo>" >&2
+  echo "  retired: a real Apply needs REPO_CI_BASELINE_RETIRED_OK=1 (the Template's tests only); use mpaulosky/workshop" >&2
   exit 2
 }
 
@@ -50,12 +54,13 @@ for arg in "$@"; do
 done
 [[ -n "$target" ]] || usage
 
-# ── Retired (docs/adr/0013) ─────────────────────────────────────────────────
+# ── Retired (the skill's ADR 0013) ──────────────────────────────────────────
 # The Workshop (mpaulosky/workshop) now carries this CI, release and hook process. A real Apply is refused so a repo
 # doesn't get two owners of .github/; --dry-run still reports. The Template's own tests set REPO_CI_BASELINE_RETIRED_OK=1.
 if [[ "$dry_run" == false && "${REPO_CI_BASELINE_RETIRED_OK:-}" != 1 ]]; then
   cat >&2 << 'MSG'
-apply.sh: the repo-ci-baseline Template is retired (docs/adr/0013).
+apply.sh: the repo-ci-baseline Template is retired
+(.claude/skills/repo-ci-baseline/docs/adr/0013-the-template-is-retired-for-the-workshop.md).
 Use mpaulosky/workshop instead: its apply.sh brings the same CI, release and git-hook process with the Workshop.
 See https://github.com/mpaulosky/workshop/blob/main/ADOPTING.md
 MSG
